@@ -942,27 +942,30 @@ button:active {
 
 .take-number-container {
     width: 100%;
-    max-width: 520px;
-    padding: 42px;
+    max-width: 820px;
+    padding: clamp(32px, 5vh, 58px) clamp(24px, 5vw, 64px);
     border-radius: 28px;
     text-align: center;
 }
 
 .take-number-container h2 {
     margin-bottom: 12px;
-    font-size: 24px;
+    font-size: clamp(28px, 3vw, 36px);
     color: var(--green-950);
 }
 
 .take-number-container p {
-    margin-bottom: 28px;
+    margin-bottom: 36px;
     color: var(--muted);
+    font-size: clamp(18px, 2vw, 22px);
 }
 
 .take-number-container button {
-    min-height: 56px;
-    padding: 15px 28px;
-    font-size: 17px;
+    width: 100%;
+    min-height: clamp(144px, 20vh, 200px);
+    padding: 28px 32px;
+    border-radius: 20px;
+    font-size: clamp(28px, 3.2vw, 40px);
 }
 
 #queue-result {

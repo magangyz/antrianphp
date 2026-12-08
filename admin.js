@@ -1,3 +1,5 @@
+let adminNoticeTimeout;
+
 document.addEventListener('DOMContentLoaded', function () {
     updateAdminClock();
     window.setInterval(updateAdminClock, 1000);
@@ -64,7 +66,14 @@ function updateAdminClock() {
 function showAdminNotice(message, isError = false) {
     const notice = document.getElementById('admin-notice');
     notice.textContent = message;
-    notice.className = isError ? 'error-message' : 'success-message';
+    notice.className = `admin-toast ${isError ? 'error' : 'success'}`;
+    notice.setAttribute('role', isError ? 'alert' : 'status');
+    notice.setAttribute('aria-live', isError ? 'assertive' : 'polite');
+    notice.hidden = false;
+    window.clearTimeout(adminNoticeTimeout);
+    adminNoticeTimeout = window.setTimeout(() => {
+        notice.hidden = true;
+    }, isError ? 6000 : 4000);
 }
 
 async function initializeAdmin() {
@@ -85,6 +94,9 @@ async function initializeAdmin() {
         if (button) recallHistory(button.dataset.recallNumber);
     });
     document.getElementById('reset-queue-btn').addEventListener('click', resetQueue);
+    document.getElementById('reset-confirm-dialog').addEventListener('click', function (event) {
+        if (event.target === this) this.close('cancel');
+    });
     document.getElementById('update-note-btn').addEventListener('click', updateNote);
     document.getElementById('save-display-settings').addEventListener('click', saveDisplaySettings);
     document.getElementById('save-slides-btn').addEventListener('click', saveSlides);
@@ -226,7 +238,13 @@ async function recallHistory(number) {
 }
 
 async function resetQueue() {
-    if (!window.confirm('Semua data antrian saat ini akan dihapus. Lanjutkan?')) return;
+    const dialog = document.getElementById('reset-confirm-dialog');
+    dialog.returnValue = '';
+    const confirmed = await new Promise(resolve => {
+        dialog.addEventListener('close', () => resolve(dialog.returnValue === 'confirm'), { once: true });
+        dialog.showModal();
+    });
+    if (!confirmed) return;
     try {
         const result = await api('reset', { method: 'POST', body: {} });
         renderAdminState(result.state);

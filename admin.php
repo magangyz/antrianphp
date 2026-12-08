@@ -49,7 +49,7 @@ $isAdmin = !empty($_SESSION['admin_logged_in']);
                 <button id="logout-btn" class="logout-btn" type="button">Logout</button>
             </nav>
             <main class="admin-content">
-                <div id="admin-notice" role="status" aria-live="polite"></div>
+                <div id="admin-notice" class="admin-toast" role="status" aria-live="polite" hidden></div>
                 <section id="queue-management" class="admin-section active">
                     <h2>Manajemen Antrian</h2>
                     <div class="queue-controls">
@@ -148,6 +148,17 @@ $isAdmin = !empty($_SESSION['admin_logged_in']);
                 </section>
             </main>
         </div>
+        <dialog id="reset-confirm-dialog" class="notice-modal" aria-labelledby="reset-confirm-title" aria-describedby="reset-confirm-message">
+            <section class="notice-card">
+                <div class="notice-icon warning" aria-hidden="true">!</div>
+                <h2 id="reset-confirm-title">Reset antrean?</h2>
+                <p id="reset-confirm-message">Nomor antrean dan daftar antrean aktif akan dihapus. Riwayat panggilan tetap tersimpan.</p>
+                <form method="dialog" class="notice-actions">
+                    <button class="secondary-btn" type="submit" value="cancel" autofocus>Batalkan</button>
+                    <button class="danger-btn" type="submit" value="confirm">Ya, Reset</button>
+                </form>
+            </section>
+        </dialog>
     </div>
 <?php endif; ?>
 <script src="admin.js"></script>

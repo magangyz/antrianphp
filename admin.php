@@ -152,7 +152,7 @@ $isAdmin = !empty($_SESSION['admin_logged_in']);
             <section class="notice-card">
                 <div class="notice-icon warning" aria-hidden="true">!</div>
                 <h2 id="reset-confirm-title">Reset antrean?</h2>
-                <p id="reset-confirm-message">Nomor antrean dan daftar antrean aktif akan dihapus. Riwayat panggilan tetap tersimpan.</p>
+                <p id="reset-confirm-message">Nomor antrean, daftar antrean aktif, dan riwayat panggilan akan dihapus.</p>
                 <form method="dialog" class="notice-actions">
                     <button class="secondary-btn" type="submit" value="cancel" autofocus>Batalkan</button>
                     <button class="danger-btn" type="submit" value="confirm">Ya, Reset</button>

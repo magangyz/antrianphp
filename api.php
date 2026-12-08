@@ -132,6 +132,7 @@ try {
         $pdo->beginTransaction();
         $pdo->query('SELECT id FROM queue_state WHERE id = 1 FOR UPDATE')->fetch();
         $pdo->exec('DELETE FROM tickets');
+        $pdo->exec('DELETE FROM call_events');
         $pdo->exec(
             "UPDATE queue_state
              SET current_queue = '-', next_number = 1, total_queue = 0,

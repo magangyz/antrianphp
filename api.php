@@ -110,6 +110,24 @@ try {
         app_json_response(['state' => app_queue_state($pdo)]);
     }
 
+    if ($action === 'recall-history') {
+        $data = app_read_json();
+        $number = trim((string) ($data['number'] ?? ''));
+        if (preg_match('/^[0-9]{1,32}$/', $number) !== 1) {
+            app_json_response(['error' => 'Nomor antrean tidak valid.'], 400);
+        }
+
+        $exists = $pdo->prepare('SELECT id FROM call_events WHERE queue_number = ? LIMIT 1');
+        $exists->execute([$number]);
+        if (!$exists->fetch()) {
+            app_json_response(['error' => 'Nomor tersebut tidak ada di riwayat panggilan.'], 404);
+        }
+
+        $event = $pdo->prepare('INSERT INTO call_events (queue_number) VALUES (?)');
+        $event->execute([$number]);
+        app_json_response(['state' => app_queue_state($pdo)]);
+    }
+
     if ($action === 'reset') {
         $pdo->beginTransaction();
         $pdo->query('SELECT id FROM queue_state WHERE id = 1 FOR UPDATE')->fetch();

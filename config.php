@@ -172,7 +172,8 @@ function app_queue_state(PDO $pdo): array
     )->fetchAll(PDO::FETCH_COLUMN);
 
     $events = $pdo->query(
-        'SELECT id, queue_number AS number FROM call_events ORDER BY id DESC LIMIT 50'
+        'SELECT id, queue_number AS number, created_at
+         FROM call_events ORDER BY id DESC LIMIT 50'
     )->fetchAll();
     $events = array_reverse($events);
 
@@ -190,6 +191,7 @@ function app_queue_state(PDO $pdo): array
             static fn(array $event): array => [
                 'id' => (int) $event['id'],
                 'number' => (string) $event['number'],
+                'createdAt' => (string) $event['created_at'],
             ],
             $events
         ),

@@ -80,6 +80,10 @@ async function initializeAdmin() {
     document.getElementById('logout-btn').addEventListener('click', logout);
     document.getElementById('call-next-btn').addEventListener('click', callNext);
     document.getElementById('recall-queue-btn').addEventListener('click', recallQueue);
+    document.getElementById('call-history-list').addEventListener('click', function (event) {
+        const button = event.target.closest('[data-recall-number]');
+        if (button) recallHistory(button.dataset.recallNumber);
+    });
     document.getElementById('reset-queue-btn').addEventListener('click', resetQueue);
     document.getElementById('update-note-btn').addEventListener('click', updateNote);
     document.getElementById('save-display-settings').addEventListener('click', saveDisplaySettings);
@@ -106,6 +110,43 @@ function renderAdminState(state) {
     document.getElementById('remaining-queue').textContent = state.remainingQueue;
     document.getElementById('processed-queue').textContent = state.processedQueue;
     document.getElementById('queue-note-input').value = state.queueNote;
+    renderCallHistory(state.callEvents);
+}
+
+function renderCallHistory(events) {
+    const list = document.getElementById('call-history-list');
+    list.replaceChildren();
+    const recentEvents = Array.isArray(events) ? [...events].reverse() : [];
+    if (!recentEvents.length) {
+        const empty = document.createElement('p');
+        empty.textContent = 'Belum ada riwayat panggilan.';
+        list.appendChild(empty);
+        return;
+    }
+
+    recentEvents.forEach(callEvent => {
+        const row = document.createElement('div');
+        row.className = 'call-history-item';
+        row.setAttribute('role', 'listitem');
+
+        const number = document.createElement('strong');
+        number.className = 'call-history-number';
+        number.textContent = `Nomor ${callEvent.number}`;
+
+        const time = document.createElement('time');
+        time.className = 'call-history-time';
+        time.dateTime = callEvent.createdAt.replace(' ', 'T');
+        time.textContent = new Date(time.dateTime).toLocaleString('id-ID');
+
+        const recallButton = document.createElement('button');
+        recallButton.type = 'button';
+        recallButton.className = 'secondary-btn';
+        recallButton.dataset.recallNumber = callEvent.number;
+        recallButton.textContent = 'Panggil Ulang';
+
+        row.append(number, time, recallButton);
+        list.appendChild(row);
+    });
 }
 
 async function syncAdminQueue() {
@@ -166,6 +207,19 @@ async function recallQueue() {
         const result = await api('recall', { method: 'POST', body: {} });
         renderAdminState(result.state);
         showAdminNotice('Nomor antrian dipanggil ulang.');
+    } catch (error) {
+        showAdminNotice(error.message, true);
+    }
+}
+
+async function recallHistory(number) {
+    try {
+        const result = await api('recall-history', {
+            method: 'POST',
+            body: { number }
+        });
+        renderAdminState(result.state);
+        showAdminNotice(`Nomor ${number} dipanggil ulang dari riwayat.`);
     } catch (error) {
         showAdminNotice(error.message, true);
     }

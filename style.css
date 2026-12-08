@@ -741,6 +741,42 @@ button:active {
     color: var(--green-800);
 }
 
+.call-history-section {
+    margin-top: 16px;
+}
+
+.call-history-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.call-history-item {
+    display: grid;
+    grid-template-columns: minmax(100px, 1fr) minmax(170px, 1.5fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(7, 112, 74, 0.1);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.68);
+}
+
+.call-history-number {
+    color: var(--green-800);
+    font-size: 18px;
+}
+
+.call-history-time {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.call-history-item button {
+    min-height: 40px;
+    padding: 8px 14px;
+}
+
 .settings-section {
     margin-bottom: 16px;
     padding: 18px;
@@ -1010,6 +1046,19 @@ button:active {
 
     .status-grid {
         grid-template-columns: 1fr;
+    }
+
+    .call-history-item {
+        grid-template-columns: 1fr auto;
+    }
+
+    .call-history-time {
+        grid-column: 1;
+    }
+
+    .call-history-item button {
+        grid-column: 2;
+        grid-row: 1 / span 2;
     }
 }
 

@@ -77,6 +77,12 @@ $isAdmin = !empty($_SESSION['admin_logged_in']);
                             <div class="status-item"><span>Antrian Terlewati:</span><span id="processed-queue">0</span></div>
                         </div>
                     </div>
+                    <div class="queue-status call-history-section">
+                        <h3>Riwayat Panggilan</h3>
+                        <div id="call-history-list" class="call-history-list" role="list" aria-live="polite">
+                            <p>Memuat riwayat panggilan...</p>
+                        </div>
+                    </div>
                 </section>
 
                 <section id="display-settings" class="admin-section">

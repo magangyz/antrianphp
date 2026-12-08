@@ -1,6 +1,6 @@
 # Versi PHP Sistem Antrian
 
-Versi ini menyimpan antrean dan pengaturan di MySQL. Admin memiliki riwayat panggilan terbaru dengan tombol untuk memanggil ulang nomor dari riwayat. Nama database default adalah `antrian`.
+Versi ini menyimpan antrean dan pengaturan di MySQL. Display otomatis mengumumkan nomor yang dipanggil dan menyembunyikan daftar saat tidak ada antrean yang menunggu. Jika browser memblokir suara otomatis, izinkan suara untuk situs tersebut. Admin memiliki riwayat panggilan terbaru dengan tombol untuk memanggil ulang nomor dari riwayat. Nama database default adalah `antrian`.
 
 ## Instalasi lokal
 

@@ -1,10 +1,9 @@
 document.addEventListener('DOMContentLoaded', function () {
     updateClock();
     window.setInterval(updateClock, 1000);
-    setupAnnouncementSound();
     loadSettings();
     syncQueue();
-    window.setInterval(syncQueue, 3000);
+    window.setInterval(syncQueue, 1000);
     window.setInterval(loadSettings, 15000);
 });
 
@@ -12,9 +11,9 @@ let slideshowTimer = null;
 let currentSlide = 0;
 let settingsSignature = '';
 let lastSpokenCallEventId = null;
-let announcementSoundEnabled = false;
+let announcementSoundEnabled = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+let announcementFailure = '';
 let displaySyncInProgress = false;
-const pendingAnnouncements = [];
 
 function updateClock() {
     const now = new Date();
@@ -100,8 +99,13 @@ function showSlide(index) {
 function renderQueue(state) {
     document.getElementById('current-queue-number').textContent = state.currentQueue;
     document.getElementById('queue-note').textContent = state.queueNote;
+    const queueList = Array.isArray(state.queueList) ? state.queueList : [];
+    const queueListSection = document.getElementById('queue-list');
+    queueListSection.hidden = queueList.length === 0;
     document.querySelectorAll('.queue-item').forEach((item, index) => {
-        item.textContent = state.queueList[index] || '-';
+        const number = queueList[index] || '';
+        item.textContent = number;
+        item.hidden = !number;
     });
 }
 
@@ -112,7 +116,10 @@ async function syncQueue() {
     try {
         const state = await request('state');
         renderQueue(state);
-        status.textContent = 'Sinkronisasi antrean aktif';
+        status.textContent = announcementFailure
+            || (announcementSoundEnabled
+                ? 'Sinkronisasi antrean aktif'
+                : 'Browser ini tidak mendukung suara panggilan.');
 
         if (lastSpokenCallEventId === null) {
             lastSpokenCallEventId = state.callEventId;
@@ -129,27 +136,9 @@ async function syncQueue() {
     }
 }
 
-function setupAnnouncementSound() {
-    const button = document.getElementById('enable-announcement-sound');
-    button.addEventListener('click', function () {
-        if (!('speechSynthesis' in window)) {
-            document.getElementById('queue-sync-status').textContent = 'Browser ini tidak mendukung suara panggilan.';
-            return;
-        }
-        announcementSoundEnabled = true;
-        button.classList.add('hidden');
-        if (pendingAnnouncements.length) {
-            pendingAnnouncements.splice(0).forEach(speakQueueNumber);
-        } else {
-            speakText('Suara pemanggilan aktif.');
-        }
-    });
-}
-
 function announceQueue(number) {
     if (!announcementSoundEnabled) {
-        pendingAnnouncements.push(number);
-        document.getElementById('queue-sync-status').textContent = 'Tekan Aktifkan Suara agar panggilan terdengar.';
+        document.getElementById('queue-sync-status').textContent = 'Browser ini tidak mendukung suara panggilan.';
         return;
     }
     speakQueueNumber(number);
@@ -165,5 +154,14 @@ function speakText(text) {
     const speech = new SpeechSynthesisUtterance(text);
     speech.lang = 'id-ID';
     speech.rate = 1;
+    speech.onstart = () => {
+        announcementFailure = '';
+    };
+    speech.onerror = event => {
+        announcementFailure = event.error === 'not-allowed'
+            ? 'Browser memblokir suara otomatis. Izinkan suara untuk halaman ini.'
+            : `Suara panggilan gagal: ${event.error}.`;
+        document.getElementById('queue-sync-status').textContent = announcementFailure;
+    };
     window.speechSynthesis.speak(speech);
 }

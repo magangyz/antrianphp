@@ -536,9 +536,12 @@ button:active {
     place-items: center;
     padding: 20px;
     border: 0;
-    background: rgba(7, 45, 33, 0.42);
+    background:
+        radial-gradient(circle at 18% 24%, rgba(229, 173, 66, 0.20), transparent 34%),
+        radial-gradient(circle at 82% 72%, rgba(25, 166, 111, 0.18), transparent 38%),
+        rgba(237, 247, 241, 0.82);
     color: var(--ink);
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(8px);
     animation: notice-fade-in 0.2s ease-out;
 }
 
@@ -553,12 +556,13 @@ button:active {
 .notice-card {
     width: min(100%, 390px);
     padding: 30px;
-    border: 1px solid rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(7, 112, 74, 0.16);
+    border-top: 4px solid var(--green-500);
     border-radius: 26px;
-    background: rgba(255, 255, 255, 0.88);
-    box-shadow: 0 24px 70px rgba(7, 61, 45, 0.24);
+    background: linear-gradient(145deg, #fff 0%, #f1faf5 100%);
+    box-shadow: 0 24px 70px rgba(7, 61, 45, 0.22);
     text-align: center;
-    backdrop-filter: blur(24px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(120%);
     animation: notice-pop-in 0.24s ease-out;
 }
 

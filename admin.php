@@ -11,7 +11,7 @@ $isAdmin = !empty($_SESSION['admin_logged_in']);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= htmlspecialchars((string) $_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
     <title>Admin - Sistem Antrian</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=<?= (string) filemtime(__DIR__ . '/style.css') ?>">
 </head>
 <body>
 <?php if (!$isAdmin): ?>
@@ -161,6 +161,6 @@ $isAdmin = !empty($_SESSION['admin_logged_in']);
         </dialog>
     </div>
 <?php endif; ?>
-<script src="admin.js"></script>
+<script src="admin.js?v=<?= (string) filemtime(__DIR__ . '/admin.js') ?>"></script>
 </body>
 </html>

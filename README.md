@@ -1,32 +1,47 @@
-# Versi PHP Sistem Antrian
+# Sistem Antrian (Laravel)
 
-Versi ini menyimpan antrean dan pengaturan di MySQL. Display otomatis mengumumkan nomor yang dipanggil dan menyembunyikan daftar saat tidak ada antrean yang menunggu. Jika browser memblokir suara otomatis, izinkan suara untuk situs tersebut. Admin memiliki riwayat panggilan terbaru dengan tombol untuk memanggil ulang nomor dari riwayat; riwayat tersebut juga dihapus saat antrean di-reset. Nama database default adalah `antrian`.
+Aplikasi antrean memakai Laravel 12, Blade, dan MySQL. Fitur display, pendaftaran tiket, panel admin, riwayat panggilan, pengaturan tampilan, unggah gambar, dan pengumuman suara tetap tersedia.
 
-## Instalasi lokal
+## Persyaratan
 
-1. Pastikan MySQL dan PHP dengan ekstensi `pdo_mysql` aktif.
-2. Dari folder repository, buka terminal dan jalankan:
+- PHP 8.2 atau lebih baru dengan ekstensi `pdo_mysql`, `fileinfo`, dan `mbstring`
+- Composer 2
+- MySQL
 
-   ```powershell
-   php .\antrian_php\install.php
-   ```
+## Menjalankan secara lokal
 
-   Installer membuat database `antrian` jika belum ada dan tidak menghapus tabel atau data yang sudah ada.
-3. Default koneksi adalah host `127.0.0.1`, port `3306`, user `root`, tanpa password. Jika konfigurasi MySQL berbeda, atur environment variable `ANTRIAN_DB_HOST`, `ANTRIAN_DB_PORT`, `ANTRIAN_DB_NAME`, `ANTRIAN_DB_USER`, dan `ANTRIAN_DB_PASSWORD`.
-4. Jalankan server dari folder `antrian_php` agar alamat LAN memakai rute langsung:
+Dari folder ini:
 
-   ```powershell
-   cd C:\coba\antrian\antrian_php
-   php -S 0.0.0.0:8000
-   ```
+```powershell
+Copy-Item .env.example .env
+composer install
+php artisan key:generate
+```
 
-5. Untuk komputer server dengan IP LAN `192.168.206.130`, buka:
-   - Display: `http://192.168.206.130:8000/display.php`
-   - Pasien: `http://192.168.206.130:8000/pasien.php`
-   - Admin: `http://192.168.206.130:8000/admin.php`
+Edit `.env` untuk mengisi `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD`. Default database adalah `antrian`, dengan host `127.0.0.1`, port `3306`, dan user `root`.
 
-   Ganti IP tersebut jika alamat IPv4 server berubah. Perangkat harus berada di jaringan yang dapat menjangkau server, dan Windows Firewall perlu mengizinkan PHP pada jaringan Private.
+Jalankan migrasi dan isi data awal:
 
-Password admin awal adalah `admin123`. Segera ganti melalui **Pengaturan Sistem**.
+```powershell
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve --host=0.0.0.0 --port=8000
+```
 
-Folder PHP menyertakan `style.css` dan folder `assets` sendiri, jadi dapat disajikan sebagai folder mandiri di bawah document root web server.
+Buka halaman berikut di jaringan yang dapat menjangkau komputer server:
+
+- Display: `http://localhost:8000/`
+- Pasien: `http://localhost:8000/pasien`
+- Admin: `http://localhost:8000/admin`
+
+Jika dipakai melalui LAN, ganti `localhost` dengan IP komputer server dan izinkan port 8000 pada Windows Firewall jaringan Private. Untuk produksi, arahkan document root web server ke folder `public`, bukan ke root proyek.
+
+Password admin awal adalah `admin123`; segera ganti melalui **Pengaturan Sistem**. Password awal dapat diatur sebelum seeding melalui `ANTRIAN_ADMIN_PASSWORD` pada `.env`.
+
+Migrasi antrean menggunakan tabel dengan skema yang sama seperti versi PHP sebelumnya dan tidak membuat ulang tabel yang sudah ada. Seeder hanya menambahkan data awal yang belum tersedia, jadi data antrean dan pengaturan yang ada tidak ditimpa. Jika mengadopsi instalasi lama, salin file unggahan lama ke `storage/app/public/uploads`, lalu jalankan `php artisan storage:link`.
+
+Jalankan tes Laravel dengan:
+
+```powershell
+php artisan test
+```

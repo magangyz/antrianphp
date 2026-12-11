@@ -876,15 +876,44 @@ button:active {
 .slideshow-item {
     position: relative;
     overflow: hidden;
+    display: grid;
+    grid-template-rows: auto auto auto;
+    gap: 10px;
+    padding: 10px;
     border: 1px solid rgba(255, 255, 255, 0.7);
     border-radius: 14px;
+    background: rgba(255, 255, 255, 0.82);
     box-shadow: 0 10px 20px rgba(7, 84, 58, 0.08);
 }
 
-.slideshow-item img {
+.slideshow-item .slide-preview,
+.slide-preview-fallback {
     width: 100%;
     aspect-ratio: 16/9;
+    border-radius: 10px;
+}
+
+.slideshow-item .slide-preview {
     object-fit: cover;
+}
+
+.slide-preview-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf3f1;
+    color: #557169;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.slideshow-item .slide-src {
+    width: 100%;
+    min-width: 0;
+}
+
+.slideshow-item .danger-btn {
+    width: 100%;
 }
 
 .slideshow-item-overlay {

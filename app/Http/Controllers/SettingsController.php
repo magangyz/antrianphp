@@ -145,6 +145,23 @@ class SettingsController extends Controller
         if (str_starts_with($path, 'uploads/')) {
             return '/storage/'.$path;
         }
+        if (str_starts_with($path, '/uploads/')) {
+            return '/storage'.$path;
+        }
+        if (str_starts_with($path, '/storage/')) {
+            return $path;
+        }
+
+        $urlPath = (string) parse_url($path, PHP_URL_PATH);
+        if (str_starts_with($urlPath, '/storage/') || str_starts_with($urlPath, '/uploads/')) {
+            $normalizedPath = str_starts_with($urlPath, '/uploads/')
+                ? '/storage'.$urlPath
+                : $urlPath;
+            $scheme = strtolower((string) parse_url($path, PHP_URL_SCHEME));
+            if (in_array($scheme, ['http', 'https'], true)) {
+                return $normalizedPath;
+            }
+        }
 
         return $path;
     }

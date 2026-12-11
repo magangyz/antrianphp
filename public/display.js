@@ -145,9 +145,57 @@ function announceQueue(number) {
 }
 
 function speakQueueNumber(number) {
-    const digits = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan'];
-    const spokenNumber = String(number).split('').map(digit => digits[Number(digit)] || digit).join(' ');
-    speakText(`Panggilan nomor antrian ${spokenNumber}. Silakan menuju ke tempat pelayanan.`);
+    const spokenNumber = numberToIndonesian(number);
+    speakText(`Panggilan nomor antrian ${spokenNumber}. Silakan menuju ke tempat pendaftaran.`);
+}
+
+function numberToIndonesian(number) {
+    const numericText = String(number).replace(/\D/g, '');
+    if (!numericText) return String(number);
+
+    const value = Number(numericText);
+    if (!Number.isSafeInteger(value) || value < 0) return String(number);
+    if (value === 0) return 'nol';
+
+    const belowTen = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan'];
+    const belowTwenty = ['sepuluh', 'sebelas', 'dua belas', 'tiga belas', 'empat belas', 'lima belas',
+        'enam belas', 'tujuh belas', 'delapan belas', 'sembilan belas'];
+
+    function underOneThousand(input) {
+        if (input < 10) return belowTen[input];
+        if (input < 20) return belowTwenty[input - 10];
+        if (input < 100) {
+            const tens = belowTen[Math.floor(input / 10)];
+            const remainder = input % 10;
+            return `${tens} puluh${remainder ? ` ${belowTen[remainder]}` : ''}`;
+        }
+
+        const hundreds = Math.floor(input / 100);
+        const remainder = input % 100;
+        const hundredText = hundreds === 1 ? 'seratus' : `${belowTen[hundreds]} ratus`;
+        return `${hundredText}${remainder ? ` ${underOneThousand(remainder)}` : ''}`;
+    }
+
+    if (value < 1000) return underOneThousand(value);
+
+    const scales = [
+        { value: 1000000000, name: 'miliar' },
+        { value: 1000000, name: 'juta' },
+        { value: 1000, name: 'ribu' }
+    ];
+
+    for (const scale of scales) {
+        if (value >= scale.value) {
+            const scaleCount = Math.floor(value / scale.value);
+            const prefix = scale.value === 1000 && scaleCount === 1
+                ? 'se'
+                : underOneThousand(scaleCount);
+            const remainder = value % scale.value;
+            return `${prefix}${scale.name}${remainder ? ` ${numberToIndonesian(remainder)}` : ''}`;
+        }
+    }
+
+    return underOneThousand(value);
 }
 
 function speakText(text) {

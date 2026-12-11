@@ -57,7 +57,6 @@ async function takeNumber() {
         currentTicketNumber = result.ticketNumber;
         document.getElementById('result-number').textContent = currentTicketNumber;
         document.getElementById('queue-result').classList.remove('hidden');
-        speakPatientMessage(`Anda mendapatkan nomor antrian ${currentTicketNumber}. Terima kasih.`);
     } catch (requestError) {
         error.textContent = requestError.message;
     } finally {
@@ -107,8 +106,17 @@ function printTicket() {
                 @page { size: 80mm 40mm; margin: 0; }
                 * { box-sizing: border-box; }
                 html, body { width: 80mm; margin: 0; padding: 0; }
-                body { font: 12px/1.2 Arial, sans-serif; text-align: center; }
-                .ticket { width: 72mm; margin: 0 auto; padding: 3mm; border: 1px solid #000; overflow-wrap: anywhere; }
+                body {
+                    font: 12px/1.2 Arial, sans-serif;
+                    text-align: center;
+                }
+                .ticket {
+                    width: 68mm;
+                    margin: 0 auto;
+                    padding: 0 2mm 1mm;
+                    overflow-wrap: anywhere;
+                }
+                .ticket > div:first-child { text-transform: uppercase; }
                 .number { margin: 2mm 0; font-size: 38px; font-weight: 700; }
                 .info { margin-top: 2mm; font-size: 10px; }
             </style>
@@ -129,11 +137,4 @@ function printTicket() {
         </body>
         </html>`);
     printWindow.document.close();
-}
-
-function speakPatientMessage(text) {
-    if (!('speechSynthesis' in window)) return;
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = 'id-ID';
-    window.speechSynthesis.speak(speech);
 }

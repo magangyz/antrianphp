@@ -187,21 +187,42 @@ function renderSlides(slides) {
         const item = document.createElement('div');
         item.className = 'slideshow-item';
         const image = document.createElement('img');
-        image.src = slide.src;
+        image.className = 'slide-preview';
         image.alt = 'Pratinjau slide';
+        const fallback = document.createElement('div');
+        fallback.className = 'slide-preview-fallback';
+        fallback.textContent = 'Pratinjau tidak tersedia';
+        fallback.hidden = true;
         const input = document.createElement('input');
         input.type = 'url';
         input.className = 'slide-src';
         input.value = slide.src;
         input.setAttribute('aria-label', 'Alamat gambar slide');
+        input.addEventListener('input', () => setSlidePreview(image, fallback, input.value.trim()));
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'danger-btn';
         remove.textContent = 'Hapus';
         remove.addEventListener('click', () => item.remove());
-        item.append(image, input, remove);
+        image.addEventListener('load', () => {
+            image.hidden = false;
+            fallback.hidden = true;
+        });
+        image.addEventListener('error', () => {
+            image.hidden = true;
+            fallback.hidden = false;
+        });
+        item.append(image, fallback, input, remove);
         list.appendChild(item);
+        setSlidePreview(image, fallback, slide.src);
     });
+}
+
+function setSlidePreview(image, fallback, src) {
+    fallback.hidden = true;
+    image.hidden = false;
+    image.removeAttribute('src');
+    if (src) image.src = src;
 }
 
 async function callNext() {
@@ -298,20 +319,34 @@ function appendSlide(src) {
     const item = document.createElement('div');
     item.className = 'slideshow-item';
     const image = document.createElement('img');
-    image.src = src;
+    image.className = 'slide-preview';
     image.alt = 'Pratinjau slide';
+    const fallback = document.createElement('div');
+    fallback.className = 'slide-preview-fallback';
+    fallback.textContent = 'Pratinjau tidak tersedia';
+    fallback.hidden = true;
     const input = document.createElement('input');
     input.type = 'url';
     input.className = 'slide-src';
     input.value = src;
     input.setAttribute('aria-label', 'Alamat gambar slide');
+    input.addEventListener('input', () => setSlidePreview(image, fallback, input.value.trim()));
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'danger-btn';
     remove.textContent = 'Hapus';
     remove.addEventListener('click', () => item.remove());
-    item.append(image, input, remove);
+    image.addEventListener('load', () => {
+        image.hidden = false;
+        fallback.hidden = true;
+    });
+    image.addEventListener('error', () => {
+        image.hidden = true;
+        fallback.hidden = false;
+    });
+    item.append(image, fallback, input, remove);
     list.appendChild(item);
+    setSlidePreview(image, fallback, src);
 }
 
 async function saveSlides() {
